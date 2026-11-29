@@ -219,7 +219,7 @@ paths:
 
         history and ownership claim are preserved so the same Fiwano account can
 
-        reconnect it later via a new OAuth flow. Another Fiwano account cannot claim
+        reconnect it later via a new setup URL. Another Fiwano account cannot claim
 
         the Meta identity after deactivation; ownership release requires support.
 
@@ -264,7 +264,9 @@ paths:
 
         The client opens the returned `setup_url` in a popup or browser. After the
 
-        user completes Meta OAuth (or WhatsApp Embedded Signup), they are redirected
+        user connects the channel in Meta''s window (Embedded Signup for WhatsApp,
+
+        Facebook Login for Business for Instagram/Facebook), they are redirected
 
         to `redirect_uri` with a one-time `code`. Exchange that code via
 
@@ -338,7 +340,7 @@ paths:
       description: 'Exchange a one-time completion code for channel data.
 
 
-        After the user completes the OAuth flow, the redirect_uri receives a `code`
+        After the user completes the connection, the redirect_uri receives a `code`
         parameter.
 
         This endpoint exchanges that code for the channel_id and basic details.
@@ -1310,7 +1312,7 @@ components:
         code:
           type: string
           title: Code
-          description: One-time completion code from OAuth redirect
+          description: One-time code from the redirect to redirect_uri
         webhook_url:
           anyOf:
           - type: string
@@ -1996,8 +1998,8 @@ components:
           type: string
           maxLength: 500
           title: Redirect Uri
-          description: Exact HTTPS URL to redirect after OAuth completion. Explicit
-            ports are supported. Must match allowed_redirects.
+          description: Exact HTTPS URL to redirect to after the connection completes.
+            Explicit ports are supported. Must match allowed_redirects.
       type: object
       required:
       - channel_type

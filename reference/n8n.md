@@ -38,7 +38,7 @@ For self-hosted Docker: build this package into a custom n8n image — see the [
 |---|---|
 | Message | Send Text, Send Template (WhatsApp), Send Media (image/audio/video/document/sticker), Send Interactive (buttons, cards, quick replies, list) |
 | Media | Download (fetch a received media file; expires 60 min after the webhook) |
-| Channel | Get Many, Get, Generate OAuth URL, Exchange OAuth Code, Update (webhook settings, echo status tracking, and subscription binding), Deactivate |
+| Channel | Get Many, Get, Generate Setup URL, Exchange Setup Code, Update (webhook settings, echo status tracking, and subscription binding), Deactivate |
 | Subscription | Get Many (subscriptions, the channels on each, how many more channels of each type can be connected, and the credit balance of a [prepaid subscription](subscriptions.md#prepaid-subscriptions); **Filters → Status** returns only active, expired, canceled or frozen subscriptions) |
 | Contact | Get Profile (Instagram & Facebook — returns name/username and profile picture; Instagram also follower count) |
 | Template | Get Many, Get, Create, Update, Delete (WhatsApp only) |
@@ -62,7 +62,7 @@ Starts your workflow for any of these events (filter by event type in node setti
 
 In the node:
 
-- **Track Echo Statuses** (in **Channel → Update** and **Exchange OAuth Code**) is the API's `echo_statuses` — see [message.echo](webhooks.md#message-echo).
+- **Track Echo Statuses** (in **Channel → Update** and **Exchange Setup Code**) is the API's `echo_statuses` — see [message.echo](webhooks.md#message-echo).
 - Referral context (beta) is `{{ $json.data.referral }}`; `data.referral.text` and `data.referral.image_url` can go straight into an AI Agent prompt — see [Referral context](webhooks.md#referral).
 
 ### Common workflow patterns
@@ -97,11 +97,11 @@ The trigger can wire its own webhook onto your channels, so you don't have to ca
 |---|---|---|
 | **All Active Channels** | Points every active channel that **isn't already wired elsewhere** (WhatsApp + Instagram + Facebook) at this trigger — one workflow handles all three. Channels already pointing at another URL are **left untouched**. | Clears the webhook on the channels that still point at this trigger. |
 | **Specific Channel** | Points one **Channel ID** at this trigger — **takes it over** even if it already has a webhook. | Clears that channel's webhook (only if it still points here). |
-| **Manual** *(default)* | Nothing — you set `webhook_url` yourself via **Exchange OAuth Code** / **Update**. No credential needed. | Nothing. |
+| **Manual** *(default)* | Nothing — you set `webhook_url` yourself via **Exchange Setup Code** / **Update**. No credential needed. | Nothing. |
 
 The trigger's selected **Event Types** are registered as the channel's `webhook_events` (events that don't apply to a channel type are ignored — e.g. `message.sent` on Instagram). Channels start with no events enabled, so auto-setup turns them on for you.
 
-**Webhook secret.** Set a **Webhook Secret** to verify incoming signatures (HMAC-SHA256; mismatches are rejected with HTTP 401) and, in auto-setup, to register on your channels. You can set it in two places: the trigger's own **Webhook Secret** field, or — to reuse one secret everywhere — the **Webhook Secret** field on the Fiwano API credential. The trigger's field wins; if it's empty, the credential's secret is used. That same credential secret also backs the **Exchange OAuth Code** and **Update** operations when you leave their secret empty. Leave both empty to skip verification (not recommended in production).
+**Webhook secret.** Set a **Webhook Secret** to verify incoming signatures (HMAC-SHA256; mismatches are rejected with HTTP 401) and, in auto-setup, to register on your channels. You can set it in two places: the trigger's own **Webhook Secret** field, or — to reuse one secret everywhere — the **Webhook Secret** field on the Fiwano API credential. The trigger's field wins; if it's empty, the credential's secret is used. That same credential secret also backs the **Exchange Setup Code** and **Update** operations when you leave their secret empty. Leave both empty to skip verification (not recommended in production).
 
 **When it runs:** only on workflow **activation / deactivation** (and when n8n restarts active workflows) — **never per message**, so it adds no overhead to message handling. A few points to keep in mind:
 

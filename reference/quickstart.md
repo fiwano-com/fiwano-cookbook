@@ -40,9 +40,9 @@ account, both covered in [Channels](channels.md):
   (Channels → Connect), no code. Best when you operate the accounts yourself.
   The prerequisites (the asset must belong to a Meta Business Portfolio, and you
   must be its admin) are spelled out there.
-- **Your end-users' channels** — an embedded OAuth flow you drive from your app:
-  whitelist a `redirect_uri`, create a setup URL, the user completes Meta login
-  inside it, and you exchange the returned one-time `code` for a `channel_id`.
+- **Your end-users' channels** — a connect flow you embed in your app: whitelist a
+  `redirect_uri`, create a setup URL, the user connects the channel in Meta's
+  window, and you exchange the returned one-time `code` for a `channel_id`.
 
 OpenAPI operations for this step:
 

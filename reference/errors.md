@@ -39,7 +39,7 @@ may want to handle in code carry a structured `detail` with a stable `code`, a
 | `400` | The request cannot be carried out as sent — for example the channel is inactive or must be reconnected | Read `detail`; fix the request or [reconnect the channel](channels.md#reconnecting-an-inactive-channel) |
 | `401` | API key missing, malformed or revoked | Send a valid key — see [Authentication](https://fiwano.com/documentation#authentication) |
 | `402` | No active subscription, the feature needs Pro (media, templates) and the channel is on Starter, or the credits of a prepaid subscription do not cover the request (`insufficient_credits`) | See [Subscriptions & Billing](subscriptions.md) |
-| `403` | The account is inactive, or the OAuth code belongs to another account | Contact support if the account should be active |
+| `403` | The account is inactive, or the one-time setup code belongs to another account | Contact support if the account should be active |
 | `404` | Not found, or it belongs to another account | Check the ID |
 | `409` | No free subscription slot (`no_free_slot`), the prepaid limit for the channel type is reached (`channel_limit_reached`), or the template already exists (`template_already_exists`) | Read `detail.code`: reconnect a channel, release a slot or add a subscription — see [subscription slots](channels.md#subscription-slots); ask support to raise a prepaid limit; or use the existing template. Do not retry |
 | `410` | Inbound media has expired | Download within 60 minutes — see [Downloading inbound media](webhooks.md#downloading-inbound-media) |

@@ -9,8 +9,8 @@ are in the **[API Reference](openapi.yaml)**.
 
 Before connecting any channel — WhatsApp, Instagram or Facebook Messenger — make
 sure the conditions below are met. They apply equally to the Portal flow and the
-API flow; if the first two are missing, Meta stops the OAuth popup before a
-channel can be created.
+API flow; if the first two are missing, Meta stops the connection in its window
+before a channel can be created.
 
 - **The asset belongs to a Meta Business Portfolio** (Business Manager). The
   "asset" is the WhatsApp number's WABA, the Facebook Page, or — for Instagram —
@@ -31,13 +31,24 @@ channel can be created.
   messages still reach your webhook but replies are rejected with
   [error `10`](errors.md#error-10).
 
+<a id="coexistence"></a>
+
+### Keeping WhatsApp on your phone
+
+A WhatsApp number can stay in the WhatsApp Business App on your phone while
+Fiwano sends and receives for it: when connecting, choose **Keep the phone app
+working** (*WA Business App Coexistence*). Open the app on that phone at least
+once every two weeks — after about 14 days without activity Meta disconnects the
+number from the API, and the channel needs to be
+[reconnected](#reconnecting-an-inactive-channel).
+
 ### Option A: Via Portal (self-service)
 
 Use this to connect **your own** channels, no code required.
 
 1. Go to **Channels → Connect Channel** in the portal.
 2. Select the channel type (WhatsApp, Instagram, or Facebook Messenger).
-3. Complete the Meta OAuth flow in the popup window.
+3. Complete the connection in Meta's window.
 4. Configure the **Webhook URL** and select **Webhook Events** in channel settings.
 5. By default, no events are enabled — select which events to forward to your endpoint.
 6. Generate a **webhook secret** so deliveries are signed — see [Webhook secret](#webhook-secret).
@@ -48,10 +59,13 @@ ports from 1 to 65535 are supported; embedded credentials and URL fragments are 
 ### Option B: Via API (programmatic)
 
 Use this when your application connects channels **on behalf of your end users**.
+Deciding whether this fits your product?
+[WhatsApp, Instagram & Messenger for SaaS](https://fiwano.com/documentation/saas) walks through one
+customer's path.
 
 **Step 1 — Whitelist your redirect URI.** For security, the user can only be
 redirected back to a URL you have pre-registered for your API key. Register the
-URL(s) where users land after OAuth (wildcards are allowed, e.g.
+URL(s) where users land after connecting (wildcards are allowed, e.g.
 `https://*.example.com/callback`):
 
 ```bash
@@ -108,8 +122,8 @@ The `409` body is structured: `detail.code` is `no_free_slot` and
 take the channel, the refusal is `402` `insufficient_credits` or `409`
 `channel_limit_reached` instead.
 
-**Step 3 — User completes Meta OAuth.** After approval, the user is redirected to
-your `redirect_uri` with a one-time `code` parameter:
+**Step 3 — User connects the channel in Meta's window.** When they finish, Fiwano
+redirects them to your `redirect_uri` with a one-time `code` parameter:
 
 ```
 https://yourapp.com/callback?code=abc123...
