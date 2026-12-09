@@ -370,6 +370,69 @@ paths:
       security:
       - ApiKeyAuth: []
       - BearerAuth: []
+  /api/v1/channels/{channel_id}/register:
+    post:
+      tags:
+      - api
+      summary: Register WhatsApp number
+      description: 'Register the WhatsApp number of a channel on the WhatsApp Business
+        Platform
+
+        (Cloud API), for a channel whose `health` is `action_required` because Meta
+
+        reports the number is not registered.
+
+
+        Fiwano reads the number from Meta first: if it is already registered, the
+
+        channel''s `health` is cleared and the call succeeds without registering
+
+        again. On success the channel is returned with `health.status` `ok`. When
+
+        Meta answers `whatsapp_pin_incorrect`, ask the owner for the number''s current
+
+        two-step verification PIN and call again with `pin`.'
+      operationId: register_channel_number_api_v1_channels__channel_id__register_post
+      security:
+      - ApiKeyAuth: []
+      - BearerAuth: []
+      parameters:
+      - name: channel_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Channel Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterNumberRequest'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChannelOut'
+        '409':
+          description: '`number_not_registrable` — not a WhatsApp channel, inactive,
+            or Meta reports a state this call cannot fix (e.g. the *WhatsApp Business
+            App* connection is not finished).'
+        '422':
+          description: '`whatsapp_pin_incorrect` — Meta did not accept the PIN; retry
+            with the number''s current `pin`. `registration_refused` — Meta refused
+            for another reason (`meta_code`, `message`).'
+        '429':
+          description: '`too_many_attempts` — 3 attempts per channel per hour; `registration_rate_limited`
+            — Meta''s limit per number.'
+        '502':
+          description: '`registration_unconfirmed` — no definitive answer from Meta;
+            retry later.'
+        '503':
+          description: '`number_state_unknown` — Meta''s number state could not be
+            read; retry later.'
   /api/v1/channels/{channel_id}/profile/{user_id}:
     get:
       tags:
@@ -525,7 +588,11 @@ paths:
 
         `recipient_equals_sender` (a WhatsApp send addressed to the channel''s own
 
-        number). Surrounding whitespace in `recipient` is trimmed.'
+        number). Surrounding whitespace in `recipient` is trimmed. `preview_url`
+
+        asks WhatsApp for a link preview of the first URL; Instagram and Messenger
+
+        always show one.'
       operationId: send_message_api_v1_messages_send_post
       requestBody:
         content:
@@ -1676,6 +1743,20 @@ components:
       - uri_pattern
       title: RedirectOut
       description: Allowed redirect URI.
+    RegisterNumberRequest:
+      properties:
+        pin:
+          anyOf:
+          - type: string
+            pattern: ^[0-9]{6}$
+          - type: 'null'
+          title: Pin
+          description: The number's current 6-digit two-step verification PIN. Needed
+            only when a previous attempt failed with `whatsapp_pin_incorrect`; omit
+            it otherwise. Stored encrypted, never returned.
+      type: object
+      title: RegisterNumberRequest
+      description: Register a WhatsApp channel's number on the WhatsApp Business Platform.
     SendInteractiveRequest:
       properties:
         channel_id:
@@ -1846,6 +1927,14 @@ components:
           minLength: 1
           title: Text
           description: Message text containing at least one non-whitespace character
+        preview_url:
+          type: boolean
+          title: Preview Url
+          description: 'WhatsApp: ask WhatsApp to render a link preview of the first
+            http(s) URL in `text` (Meta fetches that page to build it). Instagram
+            and Messenger always render link previews themselves, so the field has
+            no effect there.'
+          default: false
       type: object
       required:
       - channel_id

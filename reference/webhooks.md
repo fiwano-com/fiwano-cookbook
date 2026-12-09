@@ -45,7 +45,7 @@ Each channel type supports a specific set of webhook events. **Only events you e
 |---|---|---|
 | `message.received` | Incoming message from a user | All |
 | `message.echo` | Copy of a message your business sent **outside Fiwano** (WhatsApp Business App, Instagram inbox, Facebook Page Inbox, Meta Business Suite, another integration) | All |
-| `conversation.referral` | A returning user clicked an ad or an m.me / ig.me link into an existing conversation without writing; carries the same [`referral`](#referral) block as `message.received` and reopens the 24-hour window (beta) | Instagram, Facebook |
+| `conversation.referral` | A returning user clicked an ad or an m.me / ig.me link into an existing conversation; carries the same [`referral`](#referral) block as `message.received` and reopens the 24-hour window | Instagram, Facebook |
 | `message.sent` | Your message was accepted by Meta | WhatsApp |
 | `message.delivered` | Message delivered to recipient's device | WhatsApp, Instagram, Facebook |
 | `message.read` | Message read by recipient * | WhatsApp, Instagram, Facebook |
@@ -350,11 +350,9 @@ An Instagram reply to your story carries the story instead of a message id:
 
 <a id="referral"></a>
 
-#### Referral context — ads and links (beta)
+#### Referral context — ads and links
 
 When a conversation starts from a Click-to-WhatsApp, Click-to-Instagram or Click-to-Messenger ad, or from an m.me / ig.me link with a `ref` parameter, Meta attaches attribution to the first inbound event. Fiwano passes it on as `data.referral` on the `message.received` that follows the click — normally the first message of the conversation; an ice breaker or Get Started tap on Instagram / Messenger arrives as `type: "text"` and carries it the same way. For a message with several attachments it is on the first part only.
-
-> **Beta until November 2026.** The four normalised keys (`source`, `text`, `image_url`, `ref`) and the `conversation.referral` event may be adjusted; `raw` is guaranteed to stay exactly as it is, so anything built on `raw` is safe. If you plan to rely on the normalised keys or on `conversation.referral`, tell us at support@fiwano.com: should anything change, we will let you know before it does.
 
 ```json
 "referral": {
@@ -386,7 +384,7 @@ When a conversation starts from a Click-to-WhatsApp, Click-to-Instagram or Click
 
 `text` and `image_url` are meant for your model directly: the user is replying to an ad that said this and looked like this.
 
-**A returning user — `conversation.referral` (Instagram, Messenger).** When a user who already has a conversation with you clicks an ad or an m.me / ig.me link without writing, Meta sends the attribution as a separate event with no message. The click reopens the 24-hour window, so you may reply. Enable `conversation.referral` in `webhook_events` to receive it; the payload is `data.from`, `data.from_name` and the same `referral` block. WhatsApp has no equivalent: there the attribution always arrives with a message.
+**A returning user — `conversation.referral` (Instagram, Messenger).** When a user who already has a conversation with you clicks an ad or an m.me / ig.me link, Meta sends the attribution as a separate event with no message. The click reopens the 24-hour window, so you may reply. Enable `conversation.referral` in `webhook_events` to receive it; the payload is `data.from`, `data.from_name` and the same `referral` block. WhatsApp has no equivalent: there the attribution always arrives with a message.
 
 ```json
 {
@@ -397,7 +395,7 @@ When a conversation starts from a Click-to-WhatsApp, Click-to-Instagram or Click
   "data": {
     "from": "17841400000000777",
     "from_name": null,
-    "referral": {"source": "link", "text": null, "image_url": null, "ref": "spring_promo", "raw": {"ref": "spring_promo", "source": "SHORTLINKS", "type": "OPEN_THREAD"}}
+    "referral": {"source": "link", "text": null, "image_url": null, "ref": "spring_promo", "raw": {"ref": "spring_promo", "source": "SHORTLINK", "type": "OPEN_THREAD"}}
   }
 }
 ```

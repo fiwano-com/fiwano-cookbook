@@ -36,9 +36,11 @@ before a channel can be created.
 ### Keeping WhatsApp on your phone
 
 A WhatsApp number can stay in the WhatsApp Business App on your phone while
-Fiwano sends and receives for it: when connecting, choose **Keep the phone app
-working** (*WA Business App Coexistence*). Open the app on that phone at least
-once every two weeks — after about 14 days without activity Meta disconnects the
+Fiwano sends and receives for it (*Coexistence*): you keep answering on the
+phone, and the API works for the same number. When connecting, pick that number
+in Meta's window and confirm the connection in the app when Meta asks — until
+it is confirmed, the number gets no messages through the API. Open the app on
+that phone at least once every two weeks — after about 14 days without activity Meta disconnects the
 number from the API, and the channel needs to be
 [reconnected](#reconnecting-an-inactive-channel).
 
@@ -55,6 +57,8 @@ Use this to connect **your own** channels, no code required.
 
 The webhook URL must be an absolute HTTPS URL reachable from Fiwano. Explicit
 ports from 1 to 65535 are supported; embedded credentials and URL fragments are not.
+
+<a id="connecting-via-api"></a>
 
 ### Option B: Via API (programmatic)
 
@@ -135,7 +139,7 @@ On failure, the redirect instead carries two query params — branch your logic 
 | Query param | How to use it |
 |---|---|
 | `error` | Machine-readable code. **Branch on this.** `access_denied` — the user cancelled or did not complete the Meta dialog. `slot_occupied` — the user connected a *different* Meta account than the one holding your subscription slot; `message` names the channel to reconnect or release (see [subscription slots](#subscription-slots)). `session_expired` — the setup URL expired before the flow finished; request a new one. `setup_failed` — anything else that stopped setup (e.g. no Instagram Business account was accessible with the permissions granted). |
-| `message` | URL-encoded, human-readable English explanation, safe to display to the user. **Free-form and may change — never parse or branch on its text.** |
+| `message` | URL-encoded, human-readable English explanation, safe to display to the user as plain text. With `access_denied` it says what stopped the dialog: Meta's own error text and code, a reminder to close Meta's WhatsApp window with the **Finish** button, or that the dialog was cancelled. **Free-form and may change — never parse or branch on its text.** |
 
 Example failure redirect:
 
@@ -319,6 +323,25 @@ reconnect. `is_active` stays `true`: it turns `false` only when the channel is
 deactivated. Failures of individual messages are not part of `health` — they
 come in the send response and the `message.failed` webhook, and are listed on
 the channel's **Delivery problems** page in the portal.
+
+### Registering a WhatsApp number
+
+Fiwano registers a new WhatsApp number on the WhatsApp Business Platform when
+the connection finishes. Sometimes Meta does not accept it — for example, when
+the number already has a two-step verification PIN. The channel is then
+*Action required*, and the number can be registered without reconnecting: with
+**Register number** on the channel page in the portal, or through the API:
+
+```
+POST /api/v1/channels/{channel_id}/register
+{"pin": "123456"}   ← only after whatsapp_pin_incorrect
+```
+
+On `whatsapp_pin_incorrect`, ask the owner for the number's current 6-digit PIN
+and call again with `pin`. Meta allows only a few registration attempts per
+number, and a wrong PIN uses one of them. Other answers are in
+[HTTP errors](errors.md#http-errors) and the
+[API Reference](openapi.yaml).
 
 <a id="reconnecting-an-inactive-channel"></a>
 

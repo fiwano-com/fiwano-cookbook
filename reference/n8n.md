@@ -58,12 +58,7 @@ Starts your workflow for any of these events (filter by event type in node setti
 | `message.read` | WhatsApp, Instagram, Facebook |
 | `message.sent` | WhatsApp |
 | `message.failed` | WhatsApp, Instagram, Facebook |
-| `conversation.referral` (beta) | Instagram, Facebook |
-
-In the node:
-
-- **Track Echo Statuses** (in **Channel → Update** and **Exchange Setup Code**) is the API's `echo_statuses` — see [message.echo](webhooks.md#message-echo).
-- Referral context (beta) is `{{ $json.data.referral }}`; `data.referral.text` and `data.referral.image_url` can go straight into an AI Agent prompt — see [Referral context](webhooks.md#referral).
+| `conversation.referral` | Instagram, Facebook |
 
 ### Common workflow patterns
 

@@ -36,6 +36,10 @@ webhook references. Text has a per-platform length cap (WhatsApp 4096, Facebook
 Meta is called. Fiwano does **not** auto-split; split on your side to preserve your
 own chunking and ordering. Empty or whitespace-only `text` is rejected with `422`.
 
+**Link previews.** On WhatsApp, set `"preview_url": true` to show a preview of the first
+URL in `text`. Instagram and Messenger always show link previews, so the field has no
+effect there.
+
 An obviously invalid `recipient` (empty, no digits, or a non-numeric PSID/IGSID) is
 rejected with `400 invalid_recipient` before Meta is called; any other WhatsApp number
 is passed to Meta as is, and Meta's own rejection comes back as `status: "failed"`.

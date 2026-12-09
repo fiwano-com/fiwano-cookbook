@@ -33,6 +33,7 @@ may want to handle in code carry a structured `detail` with a stable `code`, a
 | `insufficient_credits` | `402` | The credits of a prepaid subscription do not cover the channel being connected or moved to it today, or the channel's prepaid subscription is stopped because its credits ran out — see [Prepaid subscriptions](subscriptions.md#prepaid-subscriptions) |
 | `channel_limit_reached` | `409` | The prepaid subscription's limit for this channel type is reached |
 | `template_already_exists` | `409` | The WhatsApp account already has a template with this `name` and `language`; both are included — see [Creating a template](templates.md#creating) |
+| `whatsapp_pin_incorrect` | `422` | Meta did not accept the two-step verification PIN when registering a WhatsApp number; retry with the number's current `pin` — see [Registering a WhatsApp number](channels.md#registering-a-whatsapp-number) |
 
 | Status | Meaning | What to do |
 |---|---|---|
@@ -45,7 +46,7 @@ may want to handle in code carry a structured `detail` with a stable `code`, a
 | `410` | Inbound media has expired | Download within 60 minutes — see [Downloading inbound media](webhooks.md#downloading-inbound-media) |
 | `422` | A field is missing, has the wrong type or breaks a constraint | Read the field list in `detail` |
 | `429` | Rate limit — per channel on sends, per API key on everything else | Retry after `Retry-After` — see [rate limits](capabilities.md#rate-limits) |
-| `502` | Meta failed on a sender-profile or template-management call (send endpoints never return it) | Retry later |
+| `502` | Meta failed on a sender-profile, template-management or number-registration call (send endpoints never return it) | Retry later |
 | `503` | Temporarily unavailable | Retry after `Retry-After` |
 
 Do not rely on the body of a `5xx`; use the status and `Retry-After`. Codes per
