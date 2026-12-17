@@ -10,6 +10,7 @@ What each channel supports, the license tiers, and the platform limits.
 | Outbound media (Pro) | image, audio, video, document, sticker (WebP file) | image, audio, video, document | image, audio, video, document, sticker (Meta catalog `sticker_id`) |
 | Interactive messages (Pro) | reply / url buttons, cards (carousel), list | reply / url buttons, cards (carousel), quick replies | reply / url buttons, cards (carousel), quick replies |
 | Template messages (Pro) | ✅ Required outside 24h window | ❌ Not supported | ❌ Not supported |
+| [Read receipts and typing](sending-messages.md#read-and-typing) (Pro) | ✅ Up to a message; typing ≤ 25 s | ✅ Whole conversation | ✅ Whole conversation |
 | Incoming webhooks — text | ✅ `type: "text"` | ✅ `type: "text"` | ✅ `type: "text"` |
 | Incoming webhooks — media (Pro) | image, audio, video, document (stickers as `image` + `media.sticker`) | image, audio, video, document | image, audio, video, document (stickers as `image` + `media.sticker`) |
 | Delivery statuses | `sent` `delivered` `read` `failed` | `delivered` `read` `failed` | `delivered` `read` `failed` |
@@ -27,7 +28,7 @@ Fiwano offers two license tiers. Each connected channel requires an active licen
 | Tier | Monthly | Capabilities |
 |---|---|---|
 | **Starter** | $12 | Unlimited inbound and outbound text messages, delivery statuses |
-| **Pro** | $19 | Everything in Starter **+** inbound media with files, outbound media via HTTPS URL (signed URLs supported), interactive messages (buttons, cards, quick replies, lists), WhatsApp template management and sending |
+| **Pro** | $19 | Everything in Starter **+** inbound media with files, outbound media via HTTPS URL (signed URLs supported), interactive messages (buttons, cards, quick replies, lists), read receipts and typing indicator, WhatsApp template management and sending |
 
 New accounts start with a 7-day free trial (Pro tier). For the billing lifecycle and how a channel's subscription state is reported, see [Subscriptions & Billing](subscriptions.md). For how this flat fee relates to Meta's own per-message charges, see [Messaging Costs Explained](https://fiwano.com/documentation/messaging-costs).
 
@@ -40,8 +41,8 @@ drive many channels independently. Exceeding it returns HTTP `429` with
 `Retry-After`.
 
 Every other public API operation (channels, subscriptions, templates, sender
-profiles, media downloads, redirects) is limited to **20 requests per second per
-API key**. This is a guardrail against runaway loops, not a quota: a normal
+profiles, media downloads, redirects, mark-read) is limited to **20 requests per
+second per API key**. This is a guardrail against runaway loops, not a quota: a normal
 integration is nowhere near it, and one misbehaving key does not affect the other
 keys of the same account. Exceeding it returns HTTP `429` with `Retry-After`. Fire
 event-driven reads (media downloads, sender profiles) with a retry on `429` rather
@@ -98,6 +99,6 @@ unsupported-format rejection rather than relying on a fixed list.
   webhook. Maximum file size: **10 MB**, any file type. A larger file arrives
   with `download_url: null` and its real `file_size`.
 - **Pro license required** for sending/receiving media, sending interactive
-  messages and using WhatsApp templates. With a Starter license, inbound media arrives as
+  messages, read receipts and typing, and using WhatsApp templates. With a Starter license, inbound media arrives as
   `type: "unsupported"` with `upgrade_required: "pro"`. See
   [Subscriptions & Billing](subscriptions.md).

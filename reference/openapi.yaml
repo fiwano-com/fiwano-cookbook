@@ -748,6 +748,66 @@ paths:
       security:
       - ApiKeyAuth: []
       - BearerAuth: []
+  /api/v1/messages/mark-read:
+    post:
+      tags:
+      - api
+      summary: Mark Read
+      description: 'Mark the conversation read up to an inbound message, optionally
+        showing "typing…".
+
+
+        Pass `recipient` and `message_id` from the `message.received` webhook you
+
+        are answering (`data.from`, `data.message_id`) — the same body on every
+
+        channel. WhatsApp marks that message and all earlier ones read (Meta
+
+        accepts messages received in the last 30 days); Instagram and Messenger
+
+        mark the whole conversation seen. `typing: true` also shows the typing
+
+        indicator until your reply arrives; Meta hides it on its own after a few
+
+        seconds (WhatsApp: up to about 25); typing always implies read.
+
+
+        Not a message: no `message_id` in the response, no retry, no status
+
+        webhooks. Meta''s refusal returns `200` with `success: false`, Meta''s text
+
+        in `error` and its code in `error_code`, as on the send endpoints. A Fiwano
+
+        message UUID in `message_id` is refused with `400 invalid_message_id`;
+
+        `recipient` follows the text endpoint''s preflight (`400 invalid_recipient`).
+
+        Requires a Pro license. Counts against the per-key limit, not the
+
+        channel''s message window.'
+      operationId: mark_read_api_v1_messages_mark_read_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MarkReadRequest'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MarkReadResponse'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+      security:
+      - ApiKeyAuth: []
+      - BearerAuth: []
   /api/v1/channels/{channel_id}/templates:
     get:
       tags:
@@ -1660,6 +1720,65 @@ components:
       - title
       title: InteractiveQuickReply
       description: One quick reply chip (Instagram / Messenger).
+    MarkReadRequest:
+      properties:
+        channel_id:
+          type: string
+          title: Channel Id
+          description: Channel ID that received the message
+        recipient:
+          type: string
+          maxLength: 100
+          title: Recipient
+          description: 'The user: `data.from` of the inbound `message.received` webhook
+            (phone number for WhatsApp, IGSID for Instagram, PSID for Facebook).'
+        message_id:
+          type: string
+          maxLength: 256
+          minLength: 1
+          title: Message Id
+          description: '`data.message_id` of the inbound `message.received` webhook,
+            unchanged. WhatsApp marks this message and every earlier one read; Instagram
+            and Messenger mark the whole conversation seen. Not a Fiwano message UUID.'
+        typing:
+          type: boolean
+          title: Typing
+          description: 'Also show the typing indicator until your reply arrives; Meta
+            hides it on its own after a few seconds (WhatsApp: up to about 25). Typing
+            always marks the conversation read.'
+          default: false
+      type: object
+      required:
+      - channel_id
+      - recipient
+      - message_id
+      title: MarkReadRequest
+      description: Mark a conversation read up to an inbound message; one body for
+        every channel.
+    MarkReadResponse:
+      properties:
+        success:
+          type: boolean
+          title: Success
+        error:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Error
+          description: Meta's text when the call failed, as on the send endpoints.
+        error_code:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Error Code
+          description: Meta's error code, unchanged, when Meta refused the call (https://fiwano.com/documentation/errors#send-error-codes).
+            Null on success and for a failure without a Meta error (network, Meta
+            5xx without a body).
+      type: object
+      required:
+      - success
+      title: MarkReadResponse
+      description: Result of a mark-read call.
     PrepaidOut:
       properties:
         balance_credits:

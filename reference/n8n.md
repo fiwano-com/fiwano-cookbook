@@ -36,9 +36,9 @@ For self-hosted Docker: build this package into a custom n8n image — see the [
 
 | Resource | Operations |
 |---|---|
-| Message | Send Text, Send Template (WhatsApp), Send Media (image/audio/video/document/sticker), Send Interactive (buttons, cards, quick replies, list) |
+| Message | Send Text, Send Template (WhatsApp), Send Media (image/audio/video/document/sticker), Send Interactive (buttons, cards, quick replies, list), Mark as Read ([read receipt and typing indicator](sending-messages.md#read-and-typing)) |
 | Media | Download (fetch a received media file; expires 60 min after the webhook) |
-| Channel | Get Many, Get, Generate Setup URL, Exchange Setup Code, Update (webhook settings, echo status tracking, and subscription binding), Deactivate |
+| Channel | Get Many, Get, Generate Setup URL, Exchange Setup Code, Update (webhook settings, echo status tracking, and subscription binding), Register Number (WhatsApp), Deactivate |
 | Subscription | Get Many (subscriptions, the channels on each, how many more channels of each type can be connected, and the credit balance of a [prepaid subscription](subscriptions.md#prepaid-subscriptions); **Filters → Status** returns only active, expired, canceled or frozen subscriptions) |
 | Contact | Get Profile (Instagram & Facebook — returns name/username and profile picture; Instagram also follower count) |
 | Template | Get Many, Get, Create, Update, Delete (WhatsApp only) |
@@ -96,7 +96,7 @@ The trigger can wire its own webhook onto your channels, so you don't have to ca
 
 The trigger's selected **Event Types** are registered as the channel's `webhook_events` (events that don't apply to a channel type are ignored — e.g. `message.sent` on Instagram). Channels start with no events enabled, so auto-setup turns them on for you.
 
-**Webhook secret.** Set a **Webhook Secret** to verify incoming signatures (HMAC-SHA256; mismatches are rejected with HTTP 401) and, in auto-setup, to register on your channels. You can set it in two places: the trigger's own **Webhook Secret** field, or — to reuse one secret everywhere — the **Webhook Secret** field on the Fiwano API credential. The trigger's field wins; if it's empty, the credential's secret is used. That same credential secret also backs the **Exchange Setup Code** and **Update** operations when you leave their secret empty. Leave both empty to skip verification (not recommended in production).
+**Webhook secret.** Set a **Webhook Secret** to verify incoming signatures (HMAC-SHA256; mismatches are rejected with HTTP 401) and, in auto-setup, to register on your channels. You can set it in two places: the **Webhook Secret** field on the Fiwano API credential, to reuse one secret everywhere, or the trigger's own **Webhook Secret** on its **Settings** tab. The trigger's field wins, and the Parameters tab shows a note while it is set; if it's empty, the credential's secret is used. That same credential secret also backs the **Exchange Setup Code** and **Update** operations when you leave their secret empty. Leave both empty to skip verification (not recommended in production).
 
 **When it runs:** only on workflow **activation / deactivation** (and when n8n restarts active workflows) — **never per message**, so it adds no overhead to message handling. A few points to keep in mind:
 

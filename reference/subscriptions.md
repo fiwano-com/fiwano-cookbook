@@ -81,8 +81,9 @@ ended subscription, connected but not working, for 3 days and is then
 deactivated. If a subscription with room appears in those 3 days — a new one,
 an extension, or credits on a prepaid subscription — the channel moves to it
 automatically within a minute, without reconnecting, and we email you that it
-works again. A Paddle subscription whose renewal stays unpaid is the exception:
-its channels that cannot move are deactivated when the payment retries end.
+works again. A Paddle subscription whose renewal stays unpaid ends 7 days after
+the renewal date and follows the same rule: pay within the next 3 days and its
+channels work again without reconnecting.
 
 ### Checking available slots
 

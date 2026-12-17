@@ -30,6 +30,12 @@ before a channel can be created.
   either hands control to Meta's own inbox. If Fiwano is not in control, incoming
   messages still reach your webhook but replies are rejected with
   [error `10`](errors.md#error-10).
+- **A full web browser with pop-ups allowed.** Meta's window opens as a pop-up
+  over the Fiwano page, so connect in Safari, Chrome, Firefox or Edge. The
+  built-in browsers of messengers and social apps and installed web apps (PWA)
+  are not supported — open the link in the browser itself. Meta completes this
+  login only in a web browser: if your phone offers to open the Facebook app,
+  choose the browser.
 
 <a id="coexistence"></a>
 
@@ -101,8 +107,9 @@ directly in the URI.
 You manage these with `GET /api/v1/redirects` and `DELETE /api/v1/redirects/{id}`.
 
 **Step 2 — Request a setup URL.** Pass one of your whitelisted redirect URIs. The
-URL is valid until the `expires_at` returned in the response — open it in a
-browser or popup for the user:
+URL is valid until the `expires_at` returned in the response — open it for the
+user in their browser, as a new tab or a popup, not in an in-app WebView (see
+[Prerequisites](#prerequisites)):
 
 ```bash
 curl -X POST https://fiwano.com/api/v1/channels/setup-url \

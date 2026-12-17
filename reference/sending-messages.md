@@ -1,8 +1,9 @@
 # Sending Messages
 
 Fiwano has four send endpoints — plain text, media, interactive messages
-(buttons, cards, quick replies, lists), and WhatsApp templates. All
-take a `channel_id` and a `recipient`. The `recipient` format depends on the
+(buttons, cards, quick replies, lists), and WhatsApp templates — plus
+[mark-read](#read-and-typing), which shows the user that their message was read
+and an answer is being typed. All take a `channel_id` and a `recipient`. The `recipient` format depends on the
 channel (phone number for WhatsApp, IGSID for Instagram, PSID for Facebook) — see
 the recipient row in [Capabilities](capabilities.md#channel-capabilities). Full
 request/response schemas are in the [API Reference](openapi.yaml); this page
@@ -257,6 +258,45 @@ approved template, the way to start a conversation outside the 24-hour window (s
 headers and authentication codes are described in
 [WhatsApp Templates → Sending a template](templates.md#sending). The
 response and the delivery rules are the same as for text and media — see below.
+
+<a id="read-and-typing"></a>
+
+### Read receipts and typing
+
+`POST /api/v1/messages/mark-read` — **Pro required.** Call it when a message
+comes in: the user sees that it was read and, with `typing: true`, that a reply
+is on its way while your agent prepares it.
+
+```bash
+curl -X POST https://fiwano.com/api/v1/messages/mark-read \
+  -H "X-API-Key: mip_live_xxx" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "channel_id": "a1b2c3d4e5f67890",
+    "recipient": "1234567890",
+    "message_id": "wamid.HBgMNTU1MTk5OTk5OTk5FQIAEhgg...",
+    "typing": true
+  }'
+```
+
+`recipient` and `message_id` are `data.from` and `data.message_id` of the
+[`message.received`](webhooks.md) webhook you are answering,
+unchanged — the same body on every channel. `typing` defaults to `false`.
+
+| | WhatsApp | Instagram, Messenger |
+|---|---|---|
+| Marked read | This message and every earlier one (blue ticks) | The whole conversation ("Seen") |
+| Typing indicator | Until your reply, up to about 25 seconds | Until your reply, a few seconds |
+
+- **Show typing only when you will answer** — Meta asks for this. Meta hides the
+  indicator on its own after the time above, even if your reply is not there
+  yet. Typing always marks the conversation read.
+- **Not a message:** no `message_id`, no retries, no status webhooks. A refusal
+  by Meta returns `success: false` with Meta's `error_code`, as on the send
+  endpoints — for example `100` when WhatsApp does not know the `message_id`
+  ([error codes](errors.md#send-error-codes)).
+- Counts against the per-key [rate limit](capabilities.md#rate-limits),
+  not the channel's sending rate.
 
 ### Delivery and retries
 
