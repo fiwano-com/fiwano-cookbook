@@ -1728,10 +1728,11 @@ components:
           description: Channel ID that received the message
         recipient:
           type: string
-          maxLength: 100
+          maxLength: 255
           title: Recipient
           description: 'The user: `data.from` of the inbound `message.received` webhook
-            (phone number for WhatsApp, IGSID for Instagram, PSID for Facebook).'
+            (phone number or WhatsApp user ID for WhatsApp, IGSID for Instagram, PSID
+            for Facebook).'
         message_id:
           type: string
           maxLength: 256
@@ -1884,9 +1885,12 @@ components:
           description: Channel ID to send from
         recipient:
           type: string
-          maxLength: 100
+          maxLength: 255
           title: Recipient
-          description: Recipient identifier
+          description: 'The user to send to — `data.from` of the inbound webhook.
+            WhatsApp: the phone number without `+` (e.g. `5511999999999`), or the
+            user''s WhatsApp user ID (BSUID, e.g. `US.12345678901234567890`) when
+            WhatsApp does not share the phone. Instagram: IGSID. Messenger: PSID.'
         text:
           anyOf:
           - type: string
@@ -1956,9 +1960,12 @@ components:
           description: Channel ID to send from
         recipient:
           type: string
-          maxLength: 100
+          maxLength: 255
           title: Recipient
-          description: Recipient identifier
+          description: 'The user to send to — `data.from` of the inbound webhook.
+            WhatsApp: the phone number without `+` (e.g. `5511999999999`), or the
+            user''s WhatsApp user ID (BSUID, e.g. `US.12345678901234567890`) when
+            WhatsApp does not share the phone. Instagram: IGSID. Messenger: PSID.'
         media_type:
           type: string
           title: Media Type
@@ -2037,10 +2044,12 @@ components:
           description: Channel ID to send from
         recipient:
           type: string
-          maxLength: 100
+          maxLength: 255
           title: Recipient
-          description: Recipient identifier (phone number for WhatsApp, IGSID for
-            Instagram, PSID for Facebook)
+          description: 'The user to send to — `data.from` of the inbound webhook.
+            WhatsApp: the phone number without `+` (e.g. `5511999999999`), or the
+            user''s WhatsApp user ID (BSUID, e.g. `US.12345678901234567890`) when
+            WhatsApp does not share the phone. Instagram: IGSID. Messenger: PSID.'
         text:
           type: string
           minLength: 1
@@ -2116,9 +2125,11 @@ components:
           description: Template language code (e.g., 'en_US')
         recipient:
           type: string
-          maxLength: 100
+          maxLength: 255
           title: Recipient
-          description: Recipient phone number (without +, e.g., '1234567890')
+          description: The user's phone number without `+` (e.g. `5511999999999`)
+            or WhatsApp user ID (BSUID, e.g. `US.12345678901234567890`) — `data.from`
+            of the inbound webhook. Authentication templates need the phone number.
         variables:
           anyOf:
           - type: object

@@ -72,7 +72,7 @@ code in `error_code`.
 
 | Code | Meaning | Retried | What to do |
 |---|---|---|---|
-| `10` | Meta refuses the action. There are four unrelated causes | no | See [Error 10](#error-10) |
+| `10` | Meta refuses the action. There are five unrelated causes | no | See [Error 10](#error-10) |
 | `100` | Invalid parameter. Meta uses it for unrelated causes, including **a file above the [size cap](capabilities.md#outbound-media-size)** and a PSID/IGSID that is not a user of this Page | no | Read `error`; check `media_url`, `media_type`, file size and `recipient` |
 | `190` | Fiwano's access to the account was revoked or has expired. The channel is marked *Action required* ([`health`](channels.md#channel-health) in the API) and the owner is emailed | no | [Reconnect the channel](channels.md#reconnecting-an-inactive-channel) |
 | `200` | WhatsApp: Meta does not allow this account to send. Not a token problem: the channel stays connected and keeps receiving | no | Check the WhatsApp Business account in Meta Business Settings |
@@ -82,6 +82,8 @@ code in `error_code`.
 | `131000` | WhatsApp: an internal error at Meta (*Something went wrong*) | **yes** | Nothing; if the send still ends `failed`, send it again |
 | `131008`, `131009` | A required parameter is missing, or a value is not valid for this channel | no | Fix the request |
 | `131026` | WhatsApp: undeliverable — the number is not on WhatsApp, or the recipient has not accepted WhatsApp's terms or uses an old app version | no | Check the number; do not resend automatically |
+| `131031` | WhatsApp: Meta has restricted or disabled the WhatsApp Business account, or could not verify the account's data (*Business Account locked*) | no | See the reason and request a review in Business Support Home (Meta Business Suite → Account Overview) |
+| `131037` | WhatsApp: the number has no approved display name. Until it is approved, a Meta-provided +1 555 number can send only 5 messages in a rolling 24-hour window | **yes** | Check the display name's status in WhatsApp Manager → Phone numbers; if Meta declined it, change the name and submit it again |
 | `131042` | A payment problem on the WhatsApp Business account in Meta — no payment method, a credit line over its limit, the account suspended. This is Meta's billing, not your Fiwano subscription | **yes** | Fix billing for the WhatsApp Business account — see [Meta's help article](https://www.facebook.com/business/help/2225184664363779) |
 | `131047` | WhatsApp: more than 24 hours since the customer last wrote | no | Send an approved [template](templates.md#sending) |
 | `131049`, `131050`, `130472` | WhatsApp marketing template not delivered: Meta's per-user marketing limit, the user stopped your marketing messages, or Meta held it back for an experiment | no | Do not resend automatically |
@@ -90,6 +92,7 @@ code in `error_code`.
 | `131053` | Meta could not process the media | **yes**, unless the file itself is wrong | Usually temporary. A WebP sent as `image`, or a sticker that breaks the [sticker rules](sending-messages.md#stickers), fails at once with a hint |
 | `131056` | WhatsApp: too many messages to the same recipient in a short time | **yes** | Slow down for that recipient |
 | `131057` | WhatsApp Business account in maintenance mode, for example a throughput upgrade | **yes** | Nothing; it is temporary |
+| `131062` | WhatsApp: authentication templates cannot be sent to a user ID (BSUID) — Meta needs the phone number | no | Send it to the user's phone number |
 | `132000`, `132001`, `132012`, `132015`, `132016` | WhatsApp template problem: variables do not match the template (`132000`, `132012`), the template is missing or not approved in this language (`132001`), paused (`132015`) or disabled (`132016`) by Meta | no | Fix the variables, or check the template in WhatsApp Manager — see [WhatsApp Templates](templates.md) |
 | `133010` | The WhatsApp number is not registered on the WhatsApp Business Platform: the *WhatsApp Business App* connection was not completed | no | Reconnect choosing *WhatsApp Business App* and finish the step in the app — see [Reconnecting a channel](channels.md#reconnecting-an-inactive-channel) |
 
@@ -107,4 +110,5 @@ Meta returns `10` for unrelated causes. The text in `error` tells them apart:
 | *outside of allowed window* | Messenger/Instagram: more than 24 hours since the user last wrote | Wait for the user to write again; there is no template workaround — see [messaging windows](capabilities.md#messaging-windows-24h) |
 | *another app is controlling this thread* | Messenger/Instagram: Fiwano is not the app in control of the conversation — another connected app, Meta's inbox or Meta AI is | Make Fiwano the *Default routing app* — see [Prerequisites](channels.md#prerequisites) |
 | *Meta has temporarily restricted this Page* (Fiwano's hint, sub-code `1893063`) | Messenger/Instagram: Meta restricted the Page from sending for activity against its messaging policies. Some sends may still go through | Check the Page in Account Quality in Meta Business Suite. Reconnecting does not help; Meta lifts the restriction |
+| *Application does not have permission for this action* (sub-code `2593184`) | WhatsApp: the account is billed through another business's line of credit, for example a previous WhatsApp provider, so Meta refuses sends and read receipts from other businesses' apps. Meta's text names the app's permissions, but this is not a token problem: the channel stays connected | Add your own payment method in WhatsApp Manager → Overview. If the previous provider's line of credit is still the payment method, ask that provider to remove it first |
 | anything else | Meta denies this action for the account | Read `error` and check the account in Meta Business Settings. Not a token problem: the channel stays connected |

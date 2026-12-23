@@ -178,8 +178,7 @@ back for money. Every amount in the API is a whole number of credits.
   number of credits for every channel type. A deactivated channel is not
   charged. The fee is shared by all channels, so the price per channel drops as
   you connect more of them.
-- The daily fee is charged also when no channels are connected.
-  Daily charges start with the first purchase of credits. The prices of your
+- The daily fee is charged also when no channels are connected. The prices of your
   subscription are on its page in the portal. To estimate a budget before you
   switch, use the [cost calculator](https://fiwano.com/billing/calculator) in the portal: it also
   shows when monthly subscription licenses cost less for your channels.

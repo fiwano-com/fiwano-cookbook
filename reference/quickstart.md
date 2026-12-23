@@ -94,8 +94,9 @@ An inbound `message.received` carries the two identifiers you need to reply
 ```
 
 - **`channel_id`** (top level) — the channel the message arrived on.
-- **`data.from`** — the sender's id: phone number (WhatsApp), IGSID (Instagram),
-  or PSID (Facebook). This is exactly what you pass back as `recipient`.
+- **`data.from`** — the sender's id: phone number (WhatsApp; a WhatsApp user ID when
+  WhatsApp does not share the phone), IGSID (Instagram), or PSID (Facebook). This is
+  exactly what you pass back as `recipient`.
 
 From a handler you'll often also call:
 

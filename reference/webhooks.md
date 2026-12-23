@@ -10,7 +10,8 @@ For WhatsApp, enable `message.received` on the channel and point `webhook_url` a
 your public HTTPS endpoint. The webhook envelope has the same shape on all three
 channels:
 
-- WhatsApp senders arrive as phone numbers in `data.from`.
+- WhatsApp senders arrive as phone numbers in `data.from` (or a
+  [WhatsApp user ID](#user-identifiers) when WhatsApp does not share the phone).
 - Instagram senders arrive as IGSID values in `data.from`.
 - Facebook Messenger senders arrive as PSID values in `data.from`.
 
@@ -63,7 +64,7 @@ receive a `message_id` (a Fiwano UUID). Every status webhook for that message
 carries the same `message_id`, in the same format on all channels.
 
 - Status progression: `sent → delivered → read`. Each status implies all previous ones.
-- `data.recipient` is the user identifier: phone number (WhatsApp), IGSID (Instagram), or PSID (Facebook).
+- `data.recipient` is the user (phone number or WhatsApp user ID, IGSID, PSID), and `data.user_id` is the same as in [`message.received`](#user-identifiers); on WhatsApp it can be `null` when a message to a phone number fails.
 - **Read cascading:** when a user reads a conversation, Fiwano sends a separate `message.read` webhook for *each* unread message you sent to that user — not just the latest one.
 - Statuses can arrive out of order — on Instagram a `read` may reach you before the `delivered` of the same message. Treat the highest status seen as the current one and upsert by `message_id`.
 
@@ -81,6 +82,8 @@ All payloads share the same top-level structure:
 }
 ```
 
+<a id="user-identifiers"></a>
+
 #### message.received (WhatsApp)
 
 ```json
@@ -92,6 +95,7 @@ All payloads share the same top-level structure:
   "data": {
     "message_id": "wamid.xxx",
     "from": "1234567890",
+    "user_id": "US.12345678901234567890",
     "from_name": "John Doe",
     "type": "text",
     "text": "Hello!"
@@ -99,7 +103,11 @@ All payloads share the same top-level structure:
 }
 ```
 
-`data.from` — sender's phone number without `+`. Use directly as `recipient` when replying.
+`data.from` — sender's phone number without `+`. Use it directly as `recipient` when
+replying. If WhatsApp hides the number (some users with a WhatsApp username), `from` is
+their WhatsApp user ID, such as `US.12345678901234567890`; reply to it the same way.
+`data.user_id` — the WhatsApp user ID: it stays the same whether or not the phone number
+is shared, so use it to recognize a returning user.
 
 #### message.received (Instagram)
 
@@ -112,6 +120,7 @@ All payloads share the same top-level structure:
   "data": {
     "message_id": "mid.xxx",
     "from": "6543217890123456",
+    "user_id": "6543217890123456",
     "from_name": null,
     "type": "text",
     "text": "Hi there!"
@@ -119,7 +128,7 @@ All payloads share the same top-level structure:
 }
 ```
 
-`data.from` — IGSID. Use as `recipient` when replying. `from_name` is always `null` (Meta does not include sender name in IG webhooks).
+`data.from` — IGSID. Use as `recipient` when replying. `data.user_id` is the same IGSID. `from_name` is always `null` (Meta does not include sender name in IG webhooks).
 
 #### message.received (Facebook Messenger)
 
@@ -132,6 +141,7 @@ All payloads share the same top-level structure:
   "data": {
     "message_id": "mid.xxx",
     "from": "7890123456789012",
+    "user_id": "7890123456789012",
     "from_name": null,
     "type": "text",
     "text": "Hello from Messenger!"
@@ -139,7 +149,7 @@ All payloads share the same top-level structure:
 }
 ```
 
-`data.from` — PSID. Use as `recipient` when replying. `from_name` is always `null` (Meta does not include sender name in FB webhooks).
+`data.from` — PSID. Use as `recipient` when replying. `data.user_id` is the same PSID. `from_name` is always `null` (Meta does not include sender name in FB webhooks).
 
 <a id="media-messages"></a>
 
@@ -203,7 +213,7 @@ WhatsApp voice message example:
 }
 ```
 
-Instagram and Facebook Messenger deliver the same `data.media` block; only `data.from` differs (IGSID or PSID instead of a phone number).
+Instagram and Facebook Messenger deliver the same `data.media` block; only `data.from` and `data.user_id` differ (IGSID or PSID).
 
 `data.type` is the message type on every channel: `text`, `image`, `audio`, `video`, `document`, `share`, or `unsupported`. Route on it. Should a type your integration does not recognize ever appear, handle it like `unsupported` (see [Compatibility](https://fiwano.com/documentation#compatibility)). The four media types are exactly the values accepted as the outbound `media_type`, so no type mapping is needed to forward a media message — only the file has to be re-hosted, because `download_url` is authenticated (see [Downloading inbound media](#downloading-inbound-media)).
 
@@ -472,6 +482,7 @@ already have them.
   "data": {
     "message_id": "550e8400-e29b-41d4-a716-446655440000",
     "recipient": "6543217890123456",
+    "user_id": "6543217890123456",
     "status": "sent",
     "type": "text",
     "text": "Operator reply"
@@ -483,8 +494,8 @@ already have them.
   the API. It is **stable**: if Meta redelivers the same echo, you receive the same
   UUID, so deduplicate on it.
 - `recipient` — the user the message was sent to, in the same format the send
-  endpoints accept (phone number for WhatsApp, IGSID for Instagram, PSID for
-  Facebook). You can reply to `recipient` directly.
+  endpoints accept; `user_id` — as in [`message.received`](#user-identifiers). You can
+  reply to `recipient` directly.
 - `status: "sent"` — the initial lifecycle state. An echo confirms the message
   exists in the conversation, not that it reached the recipient's device. No
   separate `message.sent` event is emitted for echoes.
@@ -564,7 +575,8 @@ so `message.echo` never fires there.
   "data": {
     "message_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
     "status": "read",
-    "recipient": "6543217890123456"
+    "recipient": "6543217890123456",
+    "user_id": "6543217890123456"
   }
 }
 ```
@@ -582,6 +594,7 @@ Same format for all channels and all statuses (`sent`, `delivered`, `read`). `me
   "data": {
     "message_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
     "recipient": "1234567890",
+    "user_id": null,
     "status": "failed",
     "error": "Message undeliverable",
     "errors": [{"code": 131047, "title": "Message undeliverable"}]

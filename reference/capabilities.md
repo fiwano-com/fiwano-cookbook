@@ -14,7 +14,7 @@ What each channel supports, the license tiers, and the platform limits.
 | Incoming webhooks — text | ✅ `type: "text"` | ✅ `type: "text"` | ✅ `type: "text"` |
 | Incoming webhooks — media (Pro) | image, audio, video, document (stickers as `image` + `media.sticker`) | image, audio, video, document | image, audio, video, document (stickers as `image` + `media.sticker`) |
 | Delivery statuses | `sent` `delivered` `read` `failed` | `delivered` `read` `failed` | `delivered` `read` `failed` |
-| Recipient format | Phone number without `+`  | IGSID | PSID |
+| Recipient format | Phone number without `+`, or [WhatsApp user ID](webhooks.md#user-identifiers) | IGSID | PSID |
 | 24h window workaround | Use approved templates | None — wait for user to message | None — wait for user to message |
 | Channel identifier | `phone_number_id` | `ig_account_id` | `page_id` |
 | Sender profile | `data.from_name` (from Meta contacts) | Via [profile endpoint](webhooks.md#sender-profile) | Via [profile endpoint](webhooks.md#sender-profile) |

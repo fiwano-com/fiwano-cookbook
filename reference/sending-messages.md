@@ -3,9 +3,9 @@
 Fiwano has four send endpoints — plain text, media, interactive messages
 (buttons, cards, quick replies, lists), and WhatsApp templates — plus
 [mark-read](#read-and-typing), which shows the user that their message was read
-and an answer is being typed. All take a `channel_id` and a `recipient`. The `recipient` format depends on the
-channel (phone number for WhatsApp, IGSID for Instagram, PSID for Facebook) — see
-the recipient row in [Capabilities](capabilities.md#channel-capabilities). Full
+and an answer is being typed. All take a `channel_id` and a `recipient`: the `data.from` of the
+user's message — a phone number or [WhatsApp user ID](webhooks.md#user-identifiers)
+on WhatsApp, IGSID on Instagram, PSID on Messenger. Full
 request/response schemas are in the [API Reference](openapi.yaml); this page
 is the task guide.
 
@@ -43,7 +43,9 @@ effect there.
 
 An obviously invalid `recipient` (empty, no digits, or a non-numeric PSID/IGSID) is
 rejected with `400 invalid_recipient` before Meta is called; any other WhatsApp number
-is passed to Meta as is, and Meta's own rejection comes back as `status: "failed"`.
+or user ID is passed to Meta as is, and Meta's own rejection comes back as `status: "failed"`.
+A WhatsApp user ID works for every message except authentication templates, which need
+the phone number (`131062`, see [Errors](errors.md#send-error-codes)).
 See [HTTP errors](errors.md#http-errors).
 
 ### Media messages
